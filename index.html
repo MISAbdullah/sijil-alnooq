@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ECEDE7">
 <title>سجل النوق</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,6 +104,11 @@
   }
 
   *{box-sizing:border-box}
+  /* يخبر المتصفح بوضع الصفحة، فتتبعه عناصره الأصلية: حقل التاريخ والقوائم وأشرطة التمرير */
+  :root{color-scheme:light}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){color-scheme:dark} }
+  :root[data-theme="dark"]{color-scheme:dark}
+  :root[data-theme="light"]{color-scheme:light}
   html{direction:rtl}
   body{
     margin:0; background:var(--bg); color:var(--ink);
@@ -149,6 +154,7 @@
   .stat{
     background:var(--glass); border:1px solid var(--glass-brd); border-radius:14px; padding:13px 15px;
     display:flex; flex-direction:column; gap:2px; text-align:start; font-family:inherit; cursor:pointer;
+    color:var(--ink);
     backdrop-filter:blur(16px) saturate(160%); -webkit-backdrop-filter:blur(16px) saturate(160%);
     box-shadow:inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
     transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
@@ -180,6 +186,10 @@
   textarea{resize:vertical; min-height:64px}
   input[type="date"]{font-variant-numeric:tabular-nums}
   .add .go-wrap{flex:0 0 auto}
+
+  /* صندوق الإضافة القابل للطي، مفتوح دائماً على الشاشات الكبيرة */
+  .addbox > summary{display:none}
+  .addbox > summary::-webkit-details-marker{display:none}
 
   /* sections */
   .sec-head{display:flex; align-items:baseline; gap:10px; margin-bottom:10px; flex-wrap:wrap}
@@ -309,63 +319,191 @@
     thead th{position:sticky; top:0; z-index:3}
   }
 
+  /* ============================================================
+     الجوال: من آيفون 11 (375بك) إلى 17 برو ماكس (440بك)
+     المقاسات مائعة بـ clamp فتتمدد بنسبة العرض،
+     فتعطي كل الآيفونات النظرة نفسها بلا قفزات.
+     ============================================================ */
   @media (max-width:760px){
-    body{font-size:14.5px}
-    .wrap{padding:14px 8px 48px; gap:16px}
-    header.top{gap:10px; padding-bottom:10px}
-    .brand h1{font-size:20px}
-    .logo img{height:38px}
-    .top-actions{width:100%; justify-content:flex-start}
+    :root{
+      --pad:clamp(8px, 2.6vw, 14px);
+      --cell:clamp(12.5px, 3.45vw, 14px);
+      --lbl:clamp(11.5px, 3.1vw, 13px);
+      --w-idx:clamp(30px, 8vw, 36px);      /* ر */
+      --w-name:clamp(76px, 20vw, 92px);    /* الناقة */
+      --w-num:clamp(88px, 23vw, 102px);    /* المتبقي */
+      --w-sm:clamp(80px, 21vw, 94px);      /* الحالة، الفحل، الجنس، مدة الحمل */
+      --w-md:clamp(96px, 25vw, 110px);     /* اسم المولود، ملاحظات */
+      --w-date:clamp(110px, 28.5vw, 126px);/* التواريخ، أطول العناوين */
+      --w-act:clamp(80px, 21vw, 92px);     /* إجراءات */
+      --freeze-edge:-7px 0 7px -7px rgba(23,33,29,.28);
+    }
+    @media (prefers-color-scheme:dark){
+      :root:not([data-theme="light"]){--freeze-edge:-8px 0 9px -6px rgba(0,0,0,.6)}
+    }
+    :root[data-theme="dark"]{--freeze-edge:-8px 0 9px -6px rgba(0,0,0,.6)}
 
-    .stats{grid-template-columns:repeat(2,1fr); gap:8px}
-    .stat{padding:9px 11px; gap:1px; border-radius:9px}
-    .stat .k{font-size:10.5px; letter-spacing:.03em}
-    .stat .v{font-size:18px; line-height:1.2}
-    .stat .s{font-size:10.5px; line-height:1.35}
+    body{font-size:clamp(14px, 3.8vw, 15px)}
+    .wrap{
+      padding:14px max(var(--pad), env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+      gap:clamp(14px, 4vw, 20px);
+    }
 
-    form.add{padding:12px}
+    /* الترويسة سطر واحد: الشعار يمين والأدوات يسار، بلا إطارات حول الأزرار */
+    header.top{gap:8px; padding-bottom:10px; flex-wrap:nowrap; align-items:center}
+    .brand{gap:9px; min-width:0}
+    .brand h1{font-size:clamp(18px, 5vw, 22px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .logo img{height:clamp(32px, 9vw, 40px)}
+    .top-actions{width:auto; margin-inline-start:auto; flex-wrap:nowrap; gap:0; flex:0 0 auto}
+    .top-actions .btn{
+      background:transparent; border-color:transparent; color:var(--ink-2);
+      padding:10px 7px; min-height:42px; font-size:clamp(12.5px, 3.4vw, 13.5px);
+    }
+    .top-actions .btn:hover{background:transparent; color:var(--accent-ink)}
+    .top-actions .btn.icon{width:40px; height:42px; padding:9px}
+    header.top::before{display:none}
+    .today{display:none}
+
+    /* البطاقات الأربع فوق: ارتفاع أقل ليظهر الجدول مبكراً */
+    .stats{grid-template-columns:repeat(2,1fr); gap:6px}
+    .stat{padding:8px 10px; gap:0; border-radius:10px}
+    .stat .k{font-size:clamp(10px, 2.8vw, 11.5px); letter-spacing:.02em}
+    .stat .v{font-size:clamp(17px, 4.8vw, 20px); line-height:1.25}
+    .stat .s{font-size:clamp(10px, 2.8vw, 11.5px); line-height:1.3}
+    .ring{display:none}
+
+    /* خانة الإضافة: مطوية افتراضياً وبلا إطار، تفتح باللمس */
+    .addbox > summary{
+      display:flex; align-items:center; gap:9px; cursor:pointer; list-style:none;
+      padding:11px 14px; border:1px dashed var(--line-strong); border-radius:11px;
+      background:var(--surface); color:var(--ink-2); font-weight:600;
+      font-size:clamp(13.5px, 3.7vw, 14.5px);
+      transition:border-color .15s, color .15s;
+    }
+    .addbox[open] > summary{margin-bottom:10px; border-style:solid; border-color:var(--accent); color:var(--accent-ink)}
+    .addbox > summary .plus{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:23px; height:23px; border-radius:50%; font-size:17px; line-height:1;
+      background:var(--accent-soft); color:var(--accent-ink);
+      transition:transform .18s ease;
+    }
+    .addbox[open] > summary .plus{transform:rotate(45deg)}
+    form.add{padding:0; background:none; border:none; box-shadow:none; gap:10px}
     form.add .field{flex:1 1 100%}
     form.add .go-wrap, form.add .go-wrap .btn-primary{width:100%}
-    .sec-head{gap:8px}
-    .sec-head .search{max-width:none; flex:1 1 100%; order:5}
+    .btn-primary{padding:12px 18px; font-size:clamp(14px, 3.8vw, 15px)}
+    input, select, textarea{font-size:16px}   /* 16 يمنع تكبير سفاري التلقائي عند الكتابة */
 
-    .hint{display:none}
-    .tablewrap{overflow:visible}
-    table{min-width:0; width:100%; table-layout:fixed}
-    thead th{padding:7px 2px; font-size:9.5px; letter-spacing:0; white-space:normal; line-height:1.25}
-    thead th .ar{margin-inline-start:2px; font-size:8px}
+    .sec-head{gap:8px}
+    .sec-head h2{font-size:clamp(16px, 4.4vw, 18px)}
+    .sec-head .search{max-width:none; flex:1 1 100%; order:5}
+    .hint{
+      display:flex; align-items:center; gap:6px; margin:0 0 8px;
+      font-size:clamp(11px, 3vw, 12.5px); color:var(--ink-3);
+    }
+    .hint::before{content:"⇄"; font-size:13px; opacity:.8}
+
+    /* ---------- الجدول: تجميد الرقم والاسم وسحب البقية ---------- */
+    .tablewrap{
+      overflow-x:auto; overflow-y:hidden;
+      overscroll-behavior-x:contain;      /* يمنع سحب سفاري للخلف عند طرف الجدول */
+      -webkit-overflow-scrolling:touch;
+      border-radius:var(--r);
+    }
+    table{
+      table-layout:fixed; min-width:100%;
+      border-collapse:separate; border-spacing:0; background:var(--surface);
+    }
+    /* عرض صريح = مجموع الأعمدة، وبدونه يتجاهل المتصفح table-layout:fixed */
+    #pregWrap table{width:calc(var(--w-idx) + var(--w-name) + var(--w-num) + var(--w-sm)*2 + var(--w-date)*2 + var(--w-act))}
+    #doneWrap table{width:calc(var(--w-idx) + var(--w-name) + var(--w-date)*2 + var(--w-sm)*3 + var(--w-md)*2 + var(--w-act))}
+
+    thead th, thead th.num, thead th.name, thead th.idx{
+      padding:9px 7px; font-size:var(--lbl); letter-spacing:0;
+      white-space:nowrap; line-height:1.3; background:var(--surface-2);
+      border-bottom:2px solid var(--line-strong); vertical-align:middle;
+    }
+    thead th .ar{font-size:8.5px; margin-inline-start:3px}
     thead th .muted{display:none}
-    tbody td{padding:7px 2px; font-size:10.5px; white-space:normal; overflow-wrap:anywhere; line-height:1.35}
-    td.idx, th.idx{width:20px; padding-inline:1px; font-size:10.5px}
-    td.name, th.name{width:17%; font-size:11px; white-space:normal}
-    td.num, th.num{white-space:normal}
+
+    tbody td{
+      padding:11px 8px; font-size:var(--cell); line-height:1.4;
+      white-space:normal; overflow-wrap:anywhere; overflow:visible;
+      background:var(--surface);
+    }
+    tbody tr:nth-child(even) td{background:var(--surface-2)}
+    tbody tr.r-late td{background:var(--late-tint)}
+    tbody tr.r-soon td{background:var(--warn-tint)}
+
+    /* عرض كل عمود، مائع بنسبة الشاشة */
+    thead th.idx{width:var(--w-idx)}
+    thead th.name{width:var(--w-name)}
+    /* اللقحات: ر، الناقة، المتبقي، الحالة، الفحل، تاريخ الضراب، الولادة المتوقعة، إجراءات */
+    #pregWrap thead th:nth-child(3){width:var(--w-num)}
+    #pregWrap thead th:nth-child(4){width:var(--w-sm)}
+    #pregWrap thead th:nth-child(5){width:var(--w-sm)}
+    #pregWrap thead th:nth-child(6){width:var(--w-date)}
+    #pregWrap thead th:nth-child(7){width:var(--w-date)}
+    #pregWrap thead th:nth-child(8){width:var(--w-act)}
+    /* اللي ولدت: ر، الناقة، تاريخ الولادة، الجنس، اسم المولود، مدة الحمل، الفحل، تاريخ الضراب، ملاحظات، إجراءات */
+    #doneWrap thead th:nth-child(3){width:var(--w-date)}
+    #doneWrap thead th:nth-child(4){width:var(--w-sm)}
+    #doneWrap thead th:nth-child(5){width:var(--w-md)}
+    #doneWrap thead th:nth-child(6){width:var(--w-sm)}
+    #doneWrap thead th:nth-child(7){width:var(--w-sm)}
+    #doneWrap thead th:nth-child(8){width:var(--w-date)}
+    #doneWrap thead th:nth-child(9){width:var(--w-md)}
+    #doneWrap thead th:nth-child(10){width:var(--w-act)}
+
+    /* العمودان المجمّدان */
+    thead th:nth-child(1), thead th:nth-child(2),
+    tbody td:nth-child(1), tbody td:nth-child(2){position:sticky}
+    thead th:nth-child(1), tbody td:nth-child(1){inset-inline-start:0; right:0; z-index:2}
+    thead th:nth-child(2), tbody td:nth-child(2){inset-inline-start:calc(var(--w-idx) - 1px); right:calc(var(--w-idx) - 1px); z-index:2; box-shadow:var(--freeze-edge)}
+    thead th:nth-child(1), thead th:nth-child(2){z-index:4}
+
+    td.idx{padding-inline:6px; font-size:var(--cell); text-align:center}
+    td.name{font-size:clamp(13px, 3.7vw, 14.5px); font-weight:600; white-space:nowrap}
+    td.num{font-size:var(--cell); white-space:nowrap}
+    td.ed input, td.ed select{min-width:0; width:100%; padding:4px; font-size:16px; text-align:center}
+    tbody td:nth-child(2).ed:hover{box-shadow:inset 0 0 0 1px var(--accent), var(--freeze-edge)}
+
+    /* عمود المتبقي: الرقم كبير وتحته شريط التقدم */
     .left{width:auto; min-width:0}
-    .big{font-size:11.5px}
-    .left .bar{max-width:100%; height:3px}
-    .u{display:none}
-    .pill{display:inline-block; font-size:9px; padding:2px 5px; white-space:normal;
-      text-align:center; max-width:100%; overflow-wrap:anywhere; line-height:1.3}
-    td.num{font-size:10px; white-space:nowrap}
-    #pregWrap th:nth-child(1){width:20px}
-    #pregWrap th:nth-child(2){width:15%}
-    #pregWrap th:nth-child(3){width:12%}
-    #pregWrap th:nth-child(4){width:13%}
-    #pregWrap th:nth-child(5){width:12%}
-    #pregWrap th:nth-child(6){width:16%}
-    #pregWrap th:nth-child(7){width:16%}
-    #pregWrap th:nth-child(8){width:46px}
-    #doneWrap th:nth-child(1){width:20px}
-    #doneWrap th:nth-child(2){width:14%}
-    #doneWrap th:nth-child(10){width:46px}
-    td.acts{width:52px; padding-inline:1px}
-    td.acts .btn-sm{font-size:0; padding:4px 0; margin:0 1px; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center}
-    td.acts .btn-sm::before{content:attr(data-ic); font-size:13px; line-height:1}
-    td.ed input, td.ed select{min-width:0; width:100%; padding:2px; font-size:10.5px}
+    .left .bar{max-width:100%; height:4px; margin-top:5px}
+    .big{font-size:clamp(14.5px, 4vw, 16px)}
+    .u{display:inline}
+
+    #pregWrap tbody td:nth-child(4){white-space:normal}
+    .pill{font-size:clamp(10.5px, 2.9vw, 12px); padding:3px 8px; white-space:normal; max-width:100%; text-align:center; line-height:1.3}
+
+    /* الإجراءات: أزرار بحجم يُلمس بالإبهام */
+    td.acts{padding-inline:6px}
+    td.acts{white-space:nowrap}
+    td.acts .btn-sm{
+      font-size:0; margin:0 3px; width:26px; height:40px; padding:0;
+      background:transparent; border:0; border-radius:8px;
+      display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+    }
+    td.acts .btn-sm::before{content:attr(data-ic); font-size:20px; line-height:1}
+    td.acts .btn-sm.go{color:var(--accent)}
+    td.acts .btn-sm.danger{color:var(--ink-3)}
+    td.acts .btn-sm:hover{background:transparent}
+
+    /* سفاري على الآيفون يُبقي حالة :hover عالقة بعد اللمس، فتبقى صفوف ملوّنة بلا سبب */
+    @media (hover:none){
+      tbody tr:hover td{background:var(--surface)}
+      tbody tr:nth-child(even):hover td{background:var(--surface-2)}
+      tbody tr.r-late:hover td{background:var(--late-tint)}
+      tbody tr.r-soon:hover td{background:var(--warn-tint)}
+      td.ed:hover{box-shadow:none}
+      tbody td:nth-child(2):hover{box-shadow:var(--freeze-edge)}
+      .stat:hover{transform:none; box-shadow:inset 0 1px 0 var(--glass-hi), var(--glass-shadow)}
+      .stat.on:hover{box-shadow:inset 0 0 0 2px var(--accent), inset 0 1px 0 var(--glass-hi), var(--glass-shadow)}
+    }
+
     .modal{width:100%}
-    .today{display:none}
-    .ring{display:none}
-    header.top::before{display:none}
-    .toasts{inset-inline:10px; bottom:10px}
+    .toasts{inset-inline:10px; bottom:calc(10px + env(safe-area-inset-bottom))}
     .toast{width:100%}
   }
 </style>
@@ -400,6 +538,8 @@
 
   <section class="stats" id="stats"></section>
 
+  <details class="addbox" id="addBox" open>
+    <summary class="addsum"><span class="plus" aria-hidden="true">+</span> إضافة ناقة جديدة</summary>
   <form class="panel add" id="addForm" autocomplete="off">
     <div class="field">
       <label for="fName">اسم الناقة</label>
@@ -416,6 +556,7 @@
     </div>
     <div class="go-wrap"><button class="btn-primary" type="submit">إضافة ناقة</button></div>
   </form>
+  </details>
 
   <section>
     <div class="sec-head">
@@ -424,7 +565,7 @@
       <span class="spacer"></span>
       <input class="search" id="search" type="search" placeholder="بحث باسم الناقة أو الفحل">
     </div>
-    <p class="hint">اسحب الجدول يمين وشمال لبقية الأعمدة: الفحل والتواريخ</p>
+    <p class="hint">اسحب الجدول يمين وشمال لبقية الأعمدة</p>
     <div id="pregWrap"></div>
   </section>
 
@@ -682,6 +823,18 @@
     });
   }
 
+  /* إعادة الرسم تستبدل الجدول كاملاً فيضيع موضع السحب الأفقي.
+     نحفظه ونعيده، وإلا قفز الجدول لأوله مع كل تعديل خلية ومع مؤقّت الدقيقة. */
+  function keepScroll(host, paint){
+    var before = host.querySelector(".tablewrap");
+    var x = before ? before.scrollLeft : null;
+    paint();
+    var after = host.querySelector(".tablewrap");
+    if(after && x !== null) after.scrollLeft = x;
+    var hint = host.previousElementSibling;
+    if(hint && hint.classList.contains("hint")) hint.style.display = after ? "" : "none";
+  }
+
   function render(){
     if(editorOpen()) return;
     var pregAll = pregnantRows();
@@ -721,6 +874,7 @@
 
     /* pregnant table */
     var pw = document.getElementById("pregWrap");
+    keepScroll(pw, function(){
     if(!pregAll.length){
       pw.innerHTML = '<div class="empty">' + (loading ? "جاري تحميل السجل…" : "ما فيه نوق مسجّلة، أضف أول ناقة من الخانة فوق.") + '</div>';
     } else if(!preg.length){
@@ -759,9 +913,11 @@
         '<th>إجراءات</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
     }
+    });
 
     /* delivered table */
     var dw = document.getElementById("doneWrap");
+    keepScroll(dw, function(){
     if(!done.length){
       dw.innerHTML = '<div class="empty">ما فيه ولادات مسجّلة بعد. أول ما تولد ناقة اضغط سجّل الولادة وبتنتقل هنا.</div>';
     } else {
@@ -795,6 +951,7 @@
         '<th>ملاحظات</th><th>إجراءات</th>' +
         '</tr></thead><tbody>' + dbody + '</tbody></table></div>';
     }
+    });
 
     document.getElementById("cntPreg").textContent = pregAll.length ? pregAll.length + " ناقة" : "";
     document.getElementById("cntDone").textContent = done.length ? done.length + " ولادة" : "";
@@ -1082,6 +1239,17 @@
       }catch(e){ toast("ما نجح التصدير"); }
     });
   }
+  /* خانة الإضافة تُطوى على الجوال لتفريغ الشاشة للجدول، وتبقى مفتوحة على الشاشات الكبيرة.
+     ونتابع تغيّر المقاس لأن زر الطي مخفي فوق 760بك، فلو بقيت مطوية عند التكبير لاختفى النموذج. */
+  var addBox = document.getElementById("addBox");
+  if(addBox && window.matchMedia){
+    var mqSmall = window.matchMedia("(max-width:760px)");
+    var syncAddBox = function(){ if(!mqSmall.matches) addBox.open = true; };
+    addBox.open = !mqSmall.matches;
+    if(mqSmall.addEventListener) mqSmall.addEventListener("change", syncAddBox);
+    else if(mqSmall.addListener) mqSmall.addListener(syncAddBox);
+  }
+
   setTimeout(function(){ if(loading){ loading = false; render(); } }, 10000);
 })();
 </script>
