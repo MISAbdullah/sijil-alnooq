@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0A3F3A">
+<script>if (/[#&]auto=/.test(location.hash)) document.documentElement.style.visibility = "hidden"; // عبور سريع من الموقع الجديد</script>
 <title>سجل النوق انتقل</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap">
 <style>
@@ -22,23 +23,33 @@ a.go{background:#0F5D55; color:#fff} a:focus-visible{outline:3px solid #0F5D55; 
 <a class="go" id="move" hidden>انقل سجل هذا الجوال</a>
 <a href="https://sijil-alnooq.netlify.app/">افتح السجل الجديد</a>
 <script>
-/* السجل القديم كان محفوظًا داخل متصفح كل جوال وحده، فينقله صاحبه من هنا إلى السجل المشترك */
+/* السجل القديم كان محفوظًا داخل متصفح كل جوال وحده. تُرسل منه النوق التي عُدّلت أو أُضيفت فقط، والبصمات أدناه للنوق التي لم تتغير */
 (async function () {
-  var saved = localStorage.getItem("nooq.rows.v1"), settings = localStorage.getItem("nooq.settings.v1");
-  if (!saved) return;
-  var rows = JSON.parse(saved), born = rows.filter(function (r) { return r.status === "delivered"; }).length;
-  var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(saved));
-  var hex = Array.from(new Uint8Array(digest), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-  if (hex === "b11674767d75d42b842cf5c5a437c13e4df03d19aa0aac8ca027bdeb423257b0") {
-    document.getElementById("say").textContent = "سجل هذا الجوال لم يتغير منذ البداية، فلا يحتاج نقلًا";
-    return;
-  }
-  var bytes = new TextEncoder().encode(JSON.stringify({ rows: rows, settings: JSON.parse(settings || "{}") }));
-  var packed = btoa(Array.from(bytes, function (b) { return String.fromCharCode(b); }).join(""));
-  document.getElementById("say").textContent = "على هذا الجوال سجل فيه تعديلات: اللقحات " + (rows.length - born) + "، واللي ولدت " + born;
-  var move = document.getElementById("move");
-  move.href = "https://sijil-alnooq.netlify.app/#import=" + encodeURIComponent(packed);
-  move.hidden = false;
+  var NEW = "https://sijil-alnooq.netlify.app/", auto = /[#&]auto=([\w-]+)/.exec(location.hash);
+  var SAME = ["cda0e022ca7b77f6a90f050b","6c90bddea6c01fc1180a62e9","4f892c650752c83a6fe05657","5dbe83b789d1afa1cf9d21d9","26e3e8d77e2a7e9e55b61389","431eaa3333f261c391d59578","b763970c57ae64829bc845be","5b37c775a3667f3ed6a8c15a","4ea917398a0d96643704dcab","64a5cb0709dc1b55a33f83c9"];
+  var IDS = ["c09","c01","c02","c03","c04","c05","c06","c07","c08","c10"], STANDARD = '{"gestationMonths":12,"extraDays":0,"alertDays":30}';
+  var say = document.getElementById("say"), move = document.getElementById("move");
+  var sha = async function (text) {
+    var d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(d), function (b) { return b.toString(16).padStart(2, "0"); }).join("").slice(0, 24);
+  };
+  var link = "", count = 0;
+  try {
+    var all = JSON.parse(localStorage.getItem("nooq.rows.v1")), settings = localStorage.getItem("nooq.settings.v1"), rows = [];
+    if (all) {
+      for (var r of all) if (!SAME.includes(await sha(JSON.stringify(r)))) rows.push(r);
+      var gone = IDS.filter(function (id) { return !all.some(function (r) { return r.id === id; }); });
+      var changed = settings && settings !== STANDARD;
+      count = rows.length + gone.length + (changed ? 1 : 0);
+      if (count) {
+        var bytes = new TextEncoder().encode(JSON.stringify({ rows: rows, gone: gone, settings: changed ? JSON.parse(settings) : undefined }));
+        link = "import=" + encodeURIComponent(btoa(Array.from(bytes, function (b) { return String.fromCharCode(b); }).join("")));
+      }
+      say.textContent = count ? "على هذا الجوال تعديلات لم تنتقل بعد، وعددها " + count : "سجل هذا الجوال لم يتغير منذ البداية، فلا يحتاج نقلًا";
+    }
+  } catch (e) { say.textContent = "ما قدرت أقرأ السجل المحفوظ على هذا الجوال"; }
+  if (auto) return location.replace(NEW + "#trip=" + auto[1] + (link && "&" + link));
+  if (count) { move.href = NEW + "#" + link; move.hidden = false; }
 })();
 </script>
 </body>
